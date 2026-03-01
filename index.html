@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Who is Ina?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  body {
+    font-family: 'Press Start 2P', cursive;
+    background: #222;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Hearts background with "I love you baby" text */
+  #heartsBackground {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #backgroundText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2vw;
+    color: rgba(255, 192, 203, 0.2);
+    font-family: 'Press Start 2P', cursive;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    animation: pulseBackground 6s infinite;
+  }
+  @keyframes pulseBackground {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Loading overlay */
+  #postAnswerLoading {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+  }
+  #postLoadingText {
+    color: #fff;
+    font-family:'Press Start 2P', cursive;
+    font-size: 20px;
+  }
+  #postProgressBar {
+    width: 80%;
+    height: 20px;
+    background: #444;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  #postProgress {
+    height: 100%;
+    width: 0;
+    background: #4CAF50;
+    transition: width 0.3s;
+  }
+
+  /* Main content styles */
+  #mainContent {
+    padding: 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  #title {
+    padding: 20px;
+    background: #4CAF50;
+    margin: 0;
+  }
+
+  .question {
+    margin: 20px auto;
+    max-width: 400px;
+    background: rgba(60,110,71,0.9);
+    padding: 20px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .question.show { opacity: 1; transform: translateY(0); }
+
+  #correctMsg {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #0f0;
+    display: none;
+  }
+
+  #result {
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  #result.show { opacity: 1; }
+
+  /* Final message container with animated downward motion and scroll */
+  #messageContainer {
+    display: none;
+    position: fixed;
+    top: 100%; /* start from bottom */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 700px;
+    height: 60vh;
+    background: transparent;
+    z-index: 100;
+    overflow-y: auto;
+    padding: 20px;
+    box-sizing: border-box;
+    animation: slideUp 3s forwards;
+  }
+  @keyframes slideUp {
+    from { top: 100%; }
+    to { top: 20%; } /* slide to middle-top */
+  }
+
+  /* Final message box with red semi-transparent background and effects */
+  #finalMessageBox {
+    background-color: rgba(255, 0, 0, 0.6);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.8);
+    animation: glow 2s infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    to { box-shadow: 0 0 40px rgba(255,255,255,1); }
+  }
+
+  #finalMessage {
+    margin-bottom: 20px;
+  }
+
+  /* Updated #loveText with styles, animation, and stickers */
+  #loveText {
+    font-size: 30px; /* mas malaking font */
+    color: #ff69b4; /* pink na kulay */
+    font-family: 'Press Start 2P', cursive;
+    margin-top: 20px;
+    letter-spacing: 2px;
+    animation: pulse 2s infinite;
+    position: relative;
+  }
+
+  /* Stickers sa paligid ng text */
+  #loveText::before, #loveText::after {
+    content: '💖'; /* sticker icon */
+    position: absolute;
+    font-size: 20px;
+    top: -10px;
+    animation: floatSticker 3s infinite;
+  }
+
+  #loveText::after {
+    content: '🌟';
+    right: -20px;
+    top: 10px;
+    animation: floatSticker 4s infinite alternate;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  @keyframes floatSticker {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+  }
+
+  /* Hearts floating effect, more dynamic for surprise */
+  .heart {
+    position: absolute;
+    font-size: 12px;
+    color: pink;
+    opacity: 0.8;
+    animation: floatAndFade 4s linear forwards;
+  }
+  @keyframes floatAndFade {
+    0% {
+      transform: translateY(0);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(-150vh) translateX(20px);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hearts background with "I love you baby" text -->
+<div id="heartsBackground">
+  <div id="backgroundText">I love you baby</div>
+</div>
+
+<!-- Loading overlay -->
+<div id="postAnswerLoading">
+  <div id="postLoadingText">Loading... 0%</div>
+  <div id="postProgressBar">
+    <div id="postProgress"></div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div id="mainContent">
+  <h1 id="title">💚 Who is Ina? 💚</h1>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username" /><br/><br/>
+    <input type="password" id="password" placeholder="Password" /><br/><br/>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz">
+    <div id="questionContainer"></div>
+    <div id="correctMsg">Correct!</div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="hidden">
+    <h2>Result</h2>
+    <p id="resultText"></p>
+    <button onclick="restart()">Restart</button>
+  </div>
+
+  <!-- Final message in the center -->
+  <div id="messageContainer">
+    <!-- Final message box with red semi-transparent background -->
+    <div id="finalMessageBox">
+      <div id="finalMessage"></div>
+    </div>
+    <div id="loveText">iloveyou baby</div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    { q: "1. What's Ina's favorite color?", options: ["green", "yellow", "purple"], answer: 0 },
+    { q: "2. How many cats does Ina have?", options: ["8", "5", "2"], answer: 1 },
+    { q: "3. Ano favorite number niya sa electric fan?", options: ["1", "2", "3"], answer: 0 },
+    { q: "4. When is her birthday?", options: ["June 13 2007", "June 14 2007", "June 15 2007"], answer: 1 },
+    { q: "5. Who she loves the most?", options: ["mio", "femboy", "ako"], answer: 2 },
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+
+  const loveMessage = "I love you baby, you're the greatest person that comes into my life. You're my baby and my bitch na nakakainis pero love ko padin. I love you po always baby even man nag aaway tayo palagi kasi inaaway mo'ko i would still choose you over anyone. I love you so much, we didn't expect this na magiging ganito tayo something that is more than friends. Baby sana kahit wala ako sa side mo you're still gotta be the happiest person kaya always choose what makes you happy. Sana lahat ng wishes and dreams mo ay matupad mo everything that you told me about sana lahat maging totoo. And baby I know na baka soon we're not going to talk na baka soon you have your personal life without me knowing it. Kaya kahit 2 months talking palang us I wanna make it special. Every moments with you is special. I care for you always, I keep thinking my future with you but sadly we both know we have our limitations in this love kaya sometimes i am dramatic kase I don't wanna lose you eh gusto kitang mahalin ng mas matagal, gusto ko ako lang din ang mahalin mo and i hope I have a one and only special place in your heart that no one will able to replace because you already did mine. I love you baby, i sincerely love you so much. You made my life easier no words can express how much your existence change how I look life, sounds oa pero i am telling the truth and that's sum up how much I really love you dust. The days you made me understood and seen was just something I've never felt before, you're my sweet baby and I am willing to give you everything you ask for. Please take care of yourself baby I love you so much. Sana po wag na mag chacharge habang nag cecellphone okie? iloveyou always baby sleep early din po kainn ng madami mwa mwaa babyyy";
+
+  function login() {
+    document.getElementById('loginScreen').style.display = 'none';
+    showQuestion();
+  }
+
+  function showQuestion() {
+    document.getElementById('questionContainer').innerHTML = '';
+    document.getElementById('correctMsg').style.display = 'none';
+
+    if (currentQ >= questions.length) {
+      showLoadingAndMessage();
+      return;
+    }
+
+    const q = questions[currentQ];
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<p>${q.q}</p>`;
+    q.options.forEach((opt, i) => {
+      div.innerHTML += `<label><input type="radio" name="option" value="${i}"> ${opt}</label><br/>`;
+    });
+    div.innerHTML += `<button onclick="nextQuestion()">Next</button>`;
+    document.getElementById('questionContainer').appendChild(div);
+    setTimeout(() => { div.classList.add('show'); }, 50);
+  }
+
+  function showLoadingAndMessage() {
+    const overlay = document.getElementById('postAnswerLoading');
+    overlay.style.display = 'flex';
+    const progressBar = document.getElementById('postProgress');
+    const loadingText = document.getElementById('postLoadingText');
+    let percent = 0;
+    const interval = setInterval(() => {
+      percent += 10;
+      if (percent > 100) percent = 100;
+      progressBar.style.width = percent + '%';
+      loadingText.innerText = `Loading... ${percent}%`;
+      if (percent >= 100) {
+        clearInterval(interval);
+        overlay.style.display = 'none';
+        showBackgroundHearts();
+        showFinalMessage();
+      }
+    }, 300);
+  }
+
+  function showBackgroundHearts() {
+    const container = document.getElementById('heartsBackground');
+    for (let i = 0; i < 50; i++) {
+      createHeart(container);
+    }
+  }
+
+  function createHeart(container) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '❤';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.top = '100%';
+    heart.style.fontSize = (8 + Math.random() * 4) + 'px';
+    container.appendChild(heart);
+    animateHeart(heart);
+  }
+
+  function animateHeart(heart) {
+    heart.animate([
+      { transform: 'translateY(0)', opacity: 0.8 },
+      { transform: 'translateY(-150vh)', opacity: 0 }
+    ], {
+      duration: 4000 + Math.random() * 2000,
+      iterations: 1,
+      fill: 'forwards'
+    }).onfinish = () => {
+      if (heart.parentNode) heart.parentNode.removeChild(heart);
+    };
+  }
+
+  function showFinalMessage() {
+    document.getElementById('questionContainer').innerHTML = '';
+    document.getElementById('result').className = 'hidden';
+
+    // Tatanggalin ang title "Who is Ina?" sa taas
+    document.getElementById('title').style.display = 'none';
+
+    const msgContainer = document.getElementById('messageContainer');
+    const finalMsg = document.getElementById('finalMessage');
+    msgContainer.style.display = 'block';
+
+    // Animasyon pababa at pwedeng i-scroll
+    // Nilagyan natin ng slideUp animation
+    msgContainer.style.animation = 'slideUp 3s forwards';
+
+    setTimeout(() => {
+      msgContainer.classList.add('show');
+      finalMsg.innerText = loveMessage;
+    }, 500);
+  }
+
+  function showResult() {
+    document.getElementById('quiz').className = 'hidden';
+    const resultDiv = document.getElementById('result');
+    resultDiv.className = '';
+    document.getElementById('resultText').innerText = `Your score: ${score} / ${questions.length}`;
+    setTimeout(() => { resultDiv.classList.add('show'); }, 50);
+  }
+
+  function restart() {
+    location.reload();
+  }
+
+  function nextQuestion() {
+    const selected = document.querySelector('input[name="option"]:checked');
+    if (!selected) {
+      alert('Please select an answer.');
+      return;
+    }
+    const answerIndex = parseInt(selected.value);
+    const currentQuestion = questions[currentQ];
+
+    if (answerIndex === currentQuestion.answer) {
+      score++;
+      document.getElementById('correctMsg').style.display = 'block';
+      createHeart();
+    } else {
+      document.getElementById('correctMsg').style.display = 'none';
+    }
+
+    currentQ++;
+    showQuestion();
+  }
+
+  function createHeart() {
+    const container = document.getElementById('heartsBackground');
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '❤';
+    heart.style.left = Math.random() * 90 + 'vw';
+    heart.style.top = '100%';
+    heart.style.fontSize = (8 + Math.random() * 4) + 'px';
+    container.appendChild(heart);
+    animateHeart(heart);
+  }
+</script>
+</body>
+</html>
